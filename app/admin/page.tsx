@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/get-session";
 import { getAllUsers, getAllOrders } from "@/lib/data/users";
 import { AdminPinGate } from "@/components/admin/admin-pin-gate";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import type { AdminUserRow } from "@/components/admin/user-manager";
-import { ADMIN_PIN_COOKIE } from "@/lib/admin-pin";
+import { isAdminPinVerified } from "@/lib/admin-pin";
 import {
   getFreeAccessUntil,
   isFreeAccessActive,
@@ -37,8 +36,7 @@ export default async function AdminPage() {
   const session = await getSession();
   if (!session?.user?.isAdmin) notFound();
 
-  const cookieStore = await cookies();
-  const pinVerified = cookieStore.get(ADMIN_PIN_COOKIE)?.value === "verified";
+  const pinVerified = await isAdminPinVerified(session.user.id);
   if (!pinVerified) return <AdminPinGate />;
 
   const [
@@ -85,6 +83,7 @@ export default async function AdminPage() {
     purchasedEventCount: user.purchasedEventSlugs.length,
     orderCount: orderCountByUser.get(user.id) ?? 0,
     isAdmin: !!user.isAdmin,
+    hasAdminPin: !!user.hasAdminPin,
   }));
   const userEmailsById = users.map((user) => ({ id: user.id, email: user.email }));
 

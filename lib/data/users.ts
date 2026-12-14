@@ -19,6 +19,7 @@ interface UserRow {
   plan_expires_at: string | null;
   purchased_event_slugs: string[];
   is_admin: boolean;
+  admin_pin_hash: string | null;
 }
 
 // A plan past its expiration has effectively lapsed even though the row
@@ -36,6 +37,7 @@ function toMockUser(row: UserRow): MockUser {
     plan: active ? row.plan : null,
     purchasedEventSlugs: row.purchased_event_slugs,
     isAdmin: row.is_admin,
+    hasAdminPin: !!row.admin_pin_hash,
   };
 }
 
@@ -148,6 +150,19 @@ export async function clearUserPlan(userId: string): Promise<void> {
   await supabase.from("users").update({ plan: null, plan_expires_at: null }).eq("id", userId);
 }
 
+// Kept separate from MockUser so the hash is only ever loaded by the one route
+// that checks it. Throws on a query error instead of returning null, which
+// would silently fall back to the shared PIN.
+export async function getAdminPinHash(userId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("users")
+    .select("admin_pin_hash")
+    .eq("id", userId)
+    .single();
+  if (error) throw new Error("Unable to check the admin PIN.");
+  return data.admin_pin_hash;
+}
+
 // Admin-only account management (/admin) — distinct from createUser (used by
 // self-registration) because an admin can set the plan and admin flag
 // directly, and doesn't need the "already exists" check to be the caller's
@@ -158,6 +173,7 @@ export async function adminCreateUser(input: {
   password: string;
   plan: PlanId | null;
   isAdmin: boolean;
+  adminPin?: string;
 }): Promise<MockUser> {
   const existing = await findUserByEmail(input.email);
   if (existing) {
@@ -172,6 +188,7 @@ export async function adminCreateUser(input: {
       plan: input.plan,
       plan_expires_at: input.plan ? planExpiryFromNow(input.plan) : null,
       is_admin: input.isAdmin,
+      admin_pin_hash: input.isAdmin && input.adminPin ? bcrypt.hashSync(input.adminPin, 10) : null,
     })
     .select("*")
     .single();
@@ -181,8 +198,15 @@ export async function adminCreateUser(input: {
 
 export async function adminUpdateUser(
   id: string,
-  input: { name: string; email: string; plan: PlanId | null; isAdmin: boolean }
+  input: { name: string; email: string; plan: PlanId | null; isAdmin: boolean; adminPin?: string }
 ): Promise<MockUser> {
+  // A blank PIN field leaves the current one alone; removing admin access
+  // clears it.
+  const pinChange = !input.isAdmin
+    ? { admin_pin_hash: null }
+    : input.adminPin
+      ? { admin_pin_hash: bcrypt.hashSync(input.adminPin, 10) }
+      : {};
   const { data, error } = await supabase
     .from("users")
     .update({
@@ -191,6 +215,7 @@ export async function adminUpdateUser(
       plan: input.plan,
       plan_expires_at: input.plan ? planExpiryFromNow(input.plan) : null,
       is_admin: input.isAdmin,
+      ...pinChange,
     })
     .eq("id", id)
     .select("*")

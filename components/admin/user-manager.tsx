@@ -24,13 +24,28 @@ export interface AdminUserRow {
   purchasedEventCount: number;
   orderCount: number;
   isAdmin: boolean;
+  hasAdminPin: boolean;
 }
 
 const NO_PLAN_VALUE = "none";
 
-type FormState = { name: string; email: string; password: string; plan: string; isAdmin: boolean };
+type FormState = {
+  name: string;
+  email: string;
+  password: string;
+  plan: string;
+  isAdmin: boolean;
+  adminPin: string;
+};
 
-const EMPTY_FORM: FormState = { name: "", email: "", password: "", plan: NO_PLAN_VALUE, isAdmin: false };
+const EMPTY_FORM: FormState = {
+  name: "",
+  email: "",
+  password: "",
+  plan: NO_PLAN_VALUE,
+  isAdmin: false,
+  adminPin: "",
+};
 
 export function UserManager({
   users,
@@ -57,6 +72,7 @@ export function UserManager({
       password: "",
       plan: user.plan ?? NO_PLAN_VALUE,
       isAdmin: user.isAdmin,
+      adminPin: "",
     });
     setEditing(user);
   }
@@ -70,6 +86,7 @@ export function UserManager({
         email: form.email.trim(),
         plan: form.plan === NO_PLAN_VALUE ? null : form.plan,
         isAdmin: form.isAdmin,
+        adminPin: form.isAdmin && form.adminPin ? form.adminPin : undefined,
       };
 
       const res =
@@ -257,6 +274,27 @@ export function UserManager({
               />
               Admin access
             </label>
+
+            {form.isAdmin && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="user-admin-pin">Admin PIN (6 digits)</Label>
+                <Input
+                  id="user-admin-pin"
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  pattern="\d{6}"
+                  maxLength={6}
+                  value={form.adminPin}
+                  onChange={(e) => setForm({ ...form, adminPin: e.target.value.replace(/\D/g, "") })}
+                />
+                <p className="text-xs text-wwc-grey-500">
+                  {editing !== "new" && editing?.hasAdminPin
+                    ? "Leave blank to keep this admin's current PIN."
+                    : "Leave blank to use the shared PIN."}
+                </p>
+              </div>
+            )}
 
             <Button type="submit" disabled={saving} className="mt-2 w-full">
               {editing === "new" ? "Create Account" : "Save Changes"}

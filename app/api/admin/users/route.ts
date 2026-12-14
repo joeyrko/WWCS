@@ -9,6 +9,7 @@ const createUserSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters."),
   plan: z.enum(["monthly", "annual", "legacy"]).nullable(),
   isAdmin: z.boolean(),
+  adminPin: z.string().regex(/^\d{6}$/, "Admin PIN must be 6 digits.").optional(),
 });
 
 export async function POST(request: Request) {

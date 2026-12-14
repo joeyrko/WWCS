@@ -9,6 +9,7 @@ const updateUserSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
   plan: z.enum(["monthly", "annual", "legacy"]).nullable(),
   isAdmin: z.boolean(),
+  adminPin: z.string().regex(/^\d{6}$/, "Admin PIN must be 6 digits.").optional(),
 });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {

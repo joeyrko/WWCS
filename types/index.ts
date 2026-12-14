@@ -82,6 +82,7 @@ export interface MockUser {
   plan: PlanId | null;
   purchasedEventSlugs: string[];
   isAdmin?: boolean;
+  hasAdminPin?: boolean;
 }
 
 export interface Sponsor {
