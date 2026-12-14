@@ -4,7 +4,7 @@ import { getSession } from "@/lib/get-session";
 import {
   ADMIN_PIN_COOKIE,
   ADMIN_PIN_MAX_AGE_SECONDS,
-  createAdminPinToken,
+  createPinToken,
   getAdminPin,
 } from "@/lib/admin-pin";
 import { getAdminPinHash } from "@/lib/data/users";
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(ADMIN_PIN_COOKIE, createAdminPinToken(session.user.id), {
+  response.cookies.set(ADMIN_PIN_COOKIE, createPinToken(ADMIN_PIN_COOKIE, session.user.id), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

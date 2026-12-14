@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-pin";
+import { requireOwner } from "@/lib/admin-pin";
 import { setFreeAccessUntil } from "@/lib/data/settings";
 
 const FREE_ACCESS_DURATION_MS = 24 * 60 * 60 * 1000;
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) {
+  if (!(await requireOwner())) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
 

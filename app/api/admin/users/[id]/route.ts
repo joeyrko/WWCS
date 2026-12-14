@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/get-session";
-import { requireAdmin } from "@/lib/admin-pin";
+import { OWNER_EMAIL, requireOwner } from "@/lib/admin-pin";
 import { adminUpdateUser, deleteUser } from "@/lib/data/users";
 
 const updateUserSchema = z.object({
@@ -13,7 +13,7 @@ const updateUserSchema = z.object({
 });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await requireAdmin())) {
+  if (!(await requireOwner())) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
 
@@ -23,6 +23,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message ?? "Invalid input." },
+      { status: 400 }
+    );
+  }
+
+  // Changing the owner's email or dropping their admin access would lock
+  // everyone out of these sections for good.
+  const session = await getSession();
+  const { email, isAdmin } = parsed.data;
+  if (session?.user?.id === id && (email.toLowerCase() !== OWNER_EMAIL || !isAdmin)) {
+    return NextResponse.json(
+      { error: "The owner account has to keep its email and admin access." },
       { status: 400 }
     );
   }
@@ -37,7 +48,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await requireAdmin())) {
+  if (!(await requireOwner())) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
 

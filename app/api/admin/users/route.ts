@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin-pin";
+import { requireOwner } from "@/lib/admin-pin";
 import { adminCreateUser } from "@/lib/data/users";
 
 const createUserSchema = z.object({
@@ -13,7 +13,7 @@ const createUserSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) {
+  if (!(await requireOwner())) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
 

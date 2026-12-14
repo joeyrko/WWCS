@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-pin";
+import { requireOwner } from "@/lib/admin-pin";
 import { setDesktopBlock } from "@/lib/data/settings";
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) {
+  if (!(await requireOwner())) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
 

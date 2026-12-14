@@ -163,6 +163,27 @@ export async function getAdminPinHash(userId: string): Promise<string | null> {
   return data.admin_pin_hash;
 }
 
+export async function getOwnerPinHash(userId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("users")
+    .select("owner_pin_hash")
+    .eq("id", userId)
+    .single();
+  if (error) throw new Error("Unable to check the owner PIN.");
+  return data.owner_pin_hash;
+}
+
+// Only ever fills an empty slot, so it can't overwrite an existing PIN.
+export async function createOwnerPinHash(userId: string, pin: string): Promise<void> {
+  const { data, error } = await supabase
+    .from("users")
+    .update({ owner_pin_hash: bcrypt.hashSync(pin, 10) })
+    .eq("id", userId)
+    .is("owner_pin_hash", null)
+    .select("id");
+  if (error || !data?.length) throw new Error("Unable to save the owner PIN.");
+}
+
 // Admin-only account management (/admin) — distinct from createUser (used by
 // self-registration) because an admin can set the plan and admin flag
 // directly, and doesn't need the "already exists" check to be the caller's
