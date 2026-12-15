@@ -21,10 +21,10 @@ export default function MaintenancePage() {
       <p className="mt-6 text-sm text-wwc-grey-500">
         Questions?{" "}
         <a
-          href="mailto:support@worldwrestlingcouncil.com"
+          href="mailto:wwcprdigital@gmail.com"
           className="text-wwc-red hover:underline"
         >
-          support@worldwrestlingcouncil.com
+          wwcprdigital@gmail.com
         </a>
       </p>
     </div>

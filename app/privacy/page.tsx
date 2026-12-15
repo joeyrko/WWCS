@@ -139,8 +139,8 @@ export default function PrivacyPolicyPage() {
         <Section title="Contact us">
           <p>
             Questions about this policy or your data? Email us at{" "}
-            <a href="mailto:privacy@wwcnow.com" className="text-wwc-red hover:underline">
-              privacy@wwcnow.com
+            <a href="mailto:wwcprdigital@gmail.com" className="text-wwc-red hover:underline">
+              wwcprdigital@gmail.com
             </a>
             .
           </p>

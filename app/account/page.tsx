@@ -74,10 +74,10 @@ export default async function AccountPage({
           </p>
           <p className="mt-1 text-white">
             <a
-              href="mailto:support@worldwrestlingcouncil.com"
+              href="mailto:wwcprdigital@gmail.com"
               className="hover:text-wwc-red hover:underline"
             >
-              support@worldwrestlingcouncil.com
+              wwcprdigital@gmail.com
             </a>
           </p>
         </div>

@@ -103,8 +103,8 @@ export default function TermsOfServicePage() {
         <Section title="Contact us">
           <p>
             Questions about these terms? Email us at{" "}
-            <a href="mailto:support@wwcnow.com" className="text-wwc-red hover:underline">
-              support@wwcnow.com
+            <a href="mailto:wwcprdigital@gmail.com" className="text-wwc-red hover:underline">
+              wwcprdigital@gmail.com
             </a>
             .
           </p>
